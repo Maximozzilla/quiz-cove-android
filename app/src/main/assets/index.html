@@ -1,0 +1,233 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>NoPop Quiz Cove</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#0e2a3a;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#wrap{position:fixed;inset:0}
+#hud{position:absolute;top:calc(env(safe-area-inset-top) + 8px);left:8px;background:rgba(4,25,38,.55);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:6px 10px;font-size:13px;font-weight:700;line-height:1.35;opacity:.6;transition:opacity .3s;pointer-events:none;z-index:5}
+#hud.bright{opacity:1}
+#topbtns{position:absolute;top:calc(env(safe-area-inset-top) + 8px);right:8px;display:flex;gap:8px;z-index:6}
+.tbtn{width:48px;height:48px;border-radius:14px;border:1px solid rgba(255,255,255,.35);background:rgba(4,25,38,.6);color:#fff;font-size:20px;font-weight:800}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(120% 100% at 50% 0%,#14607e 0%,#0e2a3a 68%);z-index:10;padding:20px;text-align:center;overflow-y:auto}
+.hidden{display:none!important}
+.badge{font-size:12px;letter-spacing:3px;font-weight:900;color:#ffd93d}
+h1{margin:0;font-size:clamp(38px,11vw,64px);line-height:.95;text-shadow:0 4px 0 rgba(0,0,0,.35)}
+.tag{opacity:.92;font-weight:600}
+.big{font-size:22px;font-weight:900;padding:16px 44px;border:0;border-radius:999px;background:linear-gradient(180deg,#ffd93d,#ff9f1a);color:#231300;box-shadow:0 6px 0 #b96a00;min-height:60px}
+.big:active{transform:translateY(3px);box-shadow:0 3px 0 #b96a00}
+.ghost{font-size:16px;font-weight:800;padding:13px 26px;border-radius:999px;border:2px solid rgba(255,255,255,.5);background:rgba(255,255,255,.08);color:#fff;min-height:52px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.pack{width:min(92vw,430px);text-align:left;border-radius:18px;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;padding:14px 18px;font-size:19px;font-weight:900;min-height:64px}
+.pack small{display:block;font-size:13px;font-weight:700;opacity:.85;margin-top:3px}
+.pack .st{float:right;color:#ffd93d;letter-spacing:2px}
+.pack.lock{opacity:.4}
+.card{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.2);border-radius:18px;padding:16px 20px;max-width:440px;line-height:1.5}
+.stars{font-size:44px;color:#ffd93d;letter-spacing:8px}
+#quiz{justify-content:flex-start;padding-top:calc(env(safe-area-inset-top) + 70px)}
+#timerbar{width:min(92vw,480px);height:12px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
+#timerfill{height:100%;width:100%;background:linear-gradient(90deg,#2ed573,#ffd93d);border-radius:99px;transition:width .1s linear}
+#qtext{font-size:clamp(22px,6vw,30px);font-weight:900;line-height:1.3;max-width:520px;min-height:84px;display:flex;align-items:center}
+#answers{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(94vw,520px)}
+.ans{min-height:76px;border-radius:18px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font-size:18px;font-weight:800;padding:12px;line-height:1.25}
+.ans:active{transform:scale(.97)}
+.ans.right{background:#1d9e57;border-color:#7bed9f}
+.ans.wrong{background:#c0392b;border-color:#ff8a7a}
+.ans.dim{opacity:.25}
+#fact{max-width:520px;font-size:16px;line-height:1.45;min-height:48px}
+.life{min-height:52px}
+.life.used{opacity:.3}
+#turn{font-size:15px;font-weight:900;color:#ffd93d;letter-spacing:1px}
+</style></head><body><div id="wrap">
+<div id="hud">Quiz Cove</div>
+<div id="topbtns"><button class="tbtn" id="muteBtn" aria-label="Sound">🔊</button><button class="tbtn" id="pauseBtn" aria-label="Pause">⏸</button></div>
+
+<div class="screen" id="menu">
+ <div class="badge">NOPOP · AD-FREE GAMES AND APPS</div>
+ <h1>🧠 Quiz<br>Cove</h1>
+ <div class="tag">No ads. No popups. Just play.</div>
+ <button class="big" id="playBtn">▶ Play solo</button>
+ <div class="row"><button class="ghost" id="duoBtn">👥 2 players</button><button class="ghost" id="howBtn">How to play</button></div>
+ <div id="menuBest" class="tag"></div>
+ <div class="tag" style="font-size:13px;opacity:.7">by Maximozzilla · works offline</div>
+</div>
+
+<div class="screen hidden" id="packs">
+ <h1 style="font-size:34px" id="packsTitle">Choose a pack</h1>
+ <div id="packList" style="display:flex;flex-direction:column;gap:10px"></div>
+ <button class="ghost" data-back>← Back</button>
+</div>
+
+<div class="screen hidden" id="how">
+ <h1 style="font-size:36px">How to play</h1>
+ <div class="card">Answer <b>10 questions</b> before the timer runs out. Faster correct answers and answer streaks earn more points.<br><br>
+ Use <b>50:50</b> to remove two wrong answers, or <b>+10s</b> for more time — one of each per round.<br><br>
+ Score well to earn ⭐⭐⭐ and unlock the next pack. In <b>2-player</b> mode you take turns on the same phone — highest score wins!</div>
+ <button class="ghost" data-back>← Back</button>
+</div>
+
+<div class="screen hidden" id="quiz">
+ <div id="turn"></div>
+ <div id="timerbar"><div id="timerfill"></div></div>
+ <div id="qtext"></div>
+ <div id="answers"></div>
+ <div class="row">
+   <button class="ghost life" id="fiftyBtn">50:50</button>
+   <button class="ghost life" id="timeBtn">+10 seconds</button>
+ </div>
+ <div id="fact"></div>
+</div>
+
+<div class="screen hidden" id="pauseScr">
+ <h1 style="font-size:40px">Paused</h1>
+ <button class="big" id="resumeBtn">▶ Resume</button>
+ <div class="row"><button class="ghost" id="restartBtn">Restart round</button><button class="ghost" id="quitBtn">Menu</button></div>
+</div>
+
+<div class="screen hidden" id="endScr">
+ <h1 id="endTitle" style="font-size:38px">Round complete!</h1>
+ <div class="stars" id="endStars">★★★</div>
+ <div class="card" id="endStats"></div>
+ <button class="big" id="nextBtn">Next pack ▶</button>
+ <div class="row"><button class="ghost" id="retryBtn">Play again</button><button class="ghost" id="endMenuBtn">Menu</button></div>
+</div>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+// [question, [4 answers], correctIndex, fun fact] — original questions, checked facts
+const PACKS=[
+{name:"General Cove",icon:"🌟",qs:[
+["How many sides does a hexagon have?",["5","6","7","8"],1,"Hexa means six in Greek — like a honeycomb cell."],
+["Which colour do you get by mixing blue and yellow paint?",["Purple","Orange","Green","Brown"],2,"Blue + yellow = green."],
+["How many minutes are there in two hours?",["60","90","120","200"],2,"60 minutes × 2 = 120."],
+["What is the largest ocean on Earth?",["Atlantic","Indian","Arctic","Pacific"],3,"The Pacific covers about a third of Earth's surface."],
+["Which instrument measures temperature?",["Barometer","Thermometer","Compass","Ruler"],1,"A thermometer shows how hot or cold something is."],
+["How many legs does a spider have?",["6","8","10","4"],1,"Spiders are arachnids, with eight legs."],
+["What do caterpillars turn into?",["Bees","Butterflies","Beetles","Ants"],1,"A caterpillar becomes a butterfly or moth."],
+["Which month has 28 days in a normal year?",["January","April","February","June"],2,"February has 28 days, or 29 in a leap year."],
+["What is 15 + 27?",["32","42","52","41"],1,"15 + 27 = 42."],
+["Which shape has three sides?",["Square","Circle","Triangle","Pentagon"],2,"Tri means three."],
+["How many colours are in a rainbow?",["5","6","7","9"],2,"Red, orange, yellow, green, blue, indigo, violet."],
+["What gas do plants take in from the air?",["Oxygen","Carbon dioxide","Nitrogen","Helium"],1,"Plants use carbon dioxide to make food."]]},
+{name:"Science Reef",icon:"🔬",qs:[
+["Which planet is known as the Red Planet?",["Venus","Mars","Jupiter","Mercury"],1,"Mars looks red because of rusty iron dust."],
+["What force pulls objects toward Earth?",["Magnetism","Friction","Gravity","Electricity"],2,"Gravity keeps your feet on the ground."],
+["H2O is the chemical formula for what?",["Salt","Water","Oxygen","Gold"],1,"Two hydrogen atoms and one oxygen atom."],
+["Which part of the plant makes food using sunlight?",["Roots","Stem","Leaves","Petals"],2,"Leaves carry out photosynthesis."],
+["How many bones are in an adult human body?",["106","206","306","406"],1,"Adults have 206 bones; babies have more."],
+["What is the closest star to Earth?",["The Moon","Polaris","The Sun","Sirius"],2,"The Sun is our nearest star."],
+["Which of these is a renewable energy source?",["Coal","Solar power","Oil","Natural gas"],1,"Sunlight never runs out."],
+["What do bees collect from flowers to make honey?",["Pollen only","Nectar","Sap","Dew"],1,"Bees turn nectar into honey."],
+["At what temperature does water freeze (°C)?",["0","10","-10","5"],0,"Water freezes at 0°C."],
+["Which organ pumps blood around the body?",["Liver","Brain","Heart","Lung"],2,"Your heart beats about 100,000 times a day."],
+["What is the main source of energy for Earth?",["The Moon","Wind","The Sun","Ocean tides"],2,"Almost all energy on Earth starts with sunlight."],
+["Which animal is a mammal?",["Shark","Dolphin","Octopus","Penguin"],1,"Dolphins breathe air and feed milk to their young."]]},
+{name:"World Voyage",icon:"🌍",qs:[
+["What is the capital of France?",["London","Paris","Rome","Berlin"],1,"Paris is home to the Eiffel Tower."],
+["Which is the longest river in the world?",["Amazon","Yangtze","Nile","Mississippi"],2,"The Nile is about 6,650 km long."],
+["Mount Everest sits on the border of Nepal and which other region?",["India","Tibet (China)","Bhutan","Pakistan"],1,"Everest straddles Nepal and Tibet."],
+["Which country is home to kangaroos?",["Brazil","Australia","Kenya","Canada"],1,"Kangaroos are found wild only in Australia."],
+["What is the capital of the United Arab Emirates?",["Dubai","Sharjah","Abu Dhabi","Doha"],2,"Abu Dhabi is the UAE capital; Dubai is its largest city."],
+["Which desert is the largest hot desert on Earth?",["Gobi","Sahara","Mojave","Kalahari"],1,"The Sahara covers much of North Africa."],
+["The Great Wall is in which country?",["Japan","China","Korea","Mongolia"],1,"It stretches over 21,000 km across China."],
+["Which continent is Egypt in?",["Asia","Europe","Africa","South America"],2,"Egypt is in north-east Africa."],
+["What is the smallest continent by land area?",["Europe","Australia","Antarctica","Africa"],1,"Australia is the smallest continent."],
+["Which ocean borders California?",["Atlantic","Pacific","Indian","Arctic"],1,"California's coast faces the Pacific."],
+["In which country would you find the city of Kyoto?",["China","Thailand","Japan","Vietnam"],2,"Kyoto was Japan's capital for over 1,000 years."],
+["Which river flows through London?",["Seine","Thames","Danube","Rhine"],1,"The River Thames flows through London."]]},
+{name:"Sport Splash",icon:"⚽",qs:[
+["How many players from one football team are on the pitch at once?",["9","10","11","12"],2,"11 per team, including the goalkeeper."],
+["In tennis, what is a score of zero called?",["Nil","Love","Duck","Ace"],1,"Zero is 'love' in tennis."],
+["How often are the Summer Olympic Games held?",["Every 2 years","Every 3 years","Every 4 years","Every 5 years"],2,"The Summer Olympics run every four years."],
+["In basketball, how many points is a shot from behind the arc worth?",["1","2","3","4"],2,"A three-pointer!"],
+["Which sport uses a shuttlecock?",["Squash","Badminton","Table tennis","Volleyball"],1,"Badminton players hit a feathered shuttlecock."],
+["How many rings are on the Olympic flag?",["4","5","6","7"],1,"Five rings for the inhabited continents."],
+["In cricket, how many balls are in a standard over?",["4","5","6","8"],2,"Six legal deliveries make an over."],
+["What colour jersey does the Tour de France leader wear?",["Green","Red","Yellow","Pink"],2,"The famous yellow jersey."],
+["Which piece in chess can only move diagonally?",["Rook","Knight","Bishop","Queen"],2,"Bishops slide along diagonals."],
+["In swimming, which stroke is named after an insect?",["Frogstroke","Butterfly","Dragonfly","Beetle"],1,"The butterfly stroke."],
+["How long is a marathon, roughly?",["26 km","32 km","42 km","50 km"],2,"A marathon is about 42.2 km."],
+["In golf, one stroke under par on a hole is called a…",["Eagle","Birdie","Bogey","Albatross"],1,"One under par is a birdie."]]},
+{name:"Animal Cove",icon:"🦁",qs:[
+["What is the fastest land animal?",["Lion","Cheetah","Horse","Gazelle"],1,"Cheetahs can sprint over 90 km/h."],
+["Which bird cannot fly but swims?",["Eagle","Penguin","Owl","Falcon"],1,"Penguins are expert swimmers."],
+["How many hearts does an octopus have?",["1","2","3","4"],2,"An octopus has three hearts!"],
+["What do pandas mostly eat?",["Fish","Bamboo","Grass","Fruit"],1,"Giant pandas eat almost only bamboo."],
+["Which is the largest land animal?",["Hippo","Giraffe","African elephant","Rhino"],2,"African elephants can weigh 6 tonnes."],
+["A group of wolves is called a…",["Flock","Pack","Herd","Swarm"],1,"Wolves travel in packs."],
+["Which animal sleeps hanging upside down?",["Sloth","Bat","Koala","Monkey"],1,"Bats roost upside down."],
+["What is a baby frog called?",["Froglet egg","Tadpole","Polliwog fish","Fry"],1,"Tadpoles grow legs and become frogs."],
+["Which sea creature has eight arms?",["Squid","Jellyfish","Octopus","Starfish"],2,"Octo means eight."],
+["How many legs does an insect have?",["8","6","4","10"],1,"All insects have six legs."],
+["Which animal is known as man's best friend?",["Cat","Horse","Dog","Parrot"],2,"Dogs have lived with people for thousands of years."],
+["What colour is a polar bear's skin under its fur?",["White","Pink","Black","Grey"],2,"Black skin helps absorb the sun's warmth."]]}];
+const KEY="nopop-quiz-cove-v1";
+let save={unlocked:1,stars:{},best:0,muted:false};
+try{Object.assign(save,JSON.parse(localStorage.getItem(KEY)||"{}"));}catch(e){}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(save));}catch(e){}}
+let AC=null;
+function beep(f,d,type,v){if(save.muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.value=f;g.gain.setValueAtTime(v||.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.12));o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.12));}catch(e){}}
+function buzz(ms){try{navigator.vibrate&&navigator.vibrate(ms);}catch(e){}}
+let state="menu",mode=1,pack=0,order=[],qi=0,score=[0,0],correct=[0,0],streak=0,turnP=0,timeLeft=0,timer=null,locked=false,fiftyUsed=false,timeUsed=false,cur=null;
+const QT=20;
+function show(id){["menu","packs","how","quiz","pauseScr","endScr"].forEach(s=>$(s).classList.toggle("hidden",s!==id));$("hud").classList.toggle("bright",state!=="quiz");}
+function totalStars(){return Object.values(save.stars).reduce((a,b)=>a+b,0);}
+function refreshMenu(){$("menuBest").textContent=save.best?("Best solo score: "+save.best+" · ⭐ "+totalStars()):"5 packs · 60 questions · family fun!";$("muteBtn").textContent=save.muted?"🔇":"🔊";}
+function hud(){$("hud").innerHTML=PACKS[pack].icon+" "+PACKS[pack].name+"<br>Q "+Math.min(qi+1,10)+"/10 · Score "+score[0]+(mode===2?" · P2 "+score[1]:"")+(streak>1?" · 🔥×"+streak:"");}
+function buildPacks(){$("packsTitle").textContent=mode===2?"2 players — choose a pack":"Choose a pack";const el=$("packList");el.innerHTML="";
+ PACKS.forEach((p,i)=>{const b=document.createElement("button");const locked=i>=save.unlocked&&mode===1;b.className="pack"+(locked?" lock":"");const st=save.stars[i]||0;
+ b.innerHTML="<span class='st'>"+"★".repeat(st)+"☆".repeat(3-st)+"</span>"+p.icon+" "+p.name+"<small>"+(locked?"🔒 Finish the pack before to unlock":"10 questions · beat the clock")+"</small>";
+ b.onclick=()=>{if(locked){beep(180,.12,"square",.08);return;}startRound(i);};el.appendChild(b);});}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function startRound(p){pack=p;state="quiz";qi=0;score=[0,0];correct=[0,0];streak=0;turnP=0;fiftyUsed=false;timeUsed=false;
+ order=shuffle(PACKS[p].qs.slice()).slice(0,10);show("quiz");nextQ();}
+function nextQ(){locked=false;cur=order[qi];timeLeft=QT;
+ $("turn").textContent=mode===2?("PLAYER "+(turnP+1)+" — your question!"):"";
+ $("qtext").textContent=cur[0];$("fact").textContent="";
+ const idx=shuffle([0,1,2,3]);const box=$("answers");box.innerHTML="";
+ idx.forEach(i=>{const b=document.createElement("button");b.className="ans";b.textContent=cur[1][i];b.dataset.i=i;b.onclick=()=>answer(b,i);box.appendChild(b);});
+ $("fiftyBtn").className="ghost life"+(fiftyUsed?" used":"");$("timeBtn").className="ghost life"+(timeUsed?" used":"");
+ hud();startTimer();}
+function startTimer(){clearInterval(timer);let last=performance.now();
+ timer=setInterval(()=>{if(state!=="quiz")return;const now=performance.now();timeLeft-=(now-last)/1000;last=now;
+  $("timerfill").style.width=Math.max(0,timeLeft/QT*100)+"%";
+  $("timerfill").style.background=timeLeft<6?"#ff4757":"linear-gradient(90deg,#2ed573,#ffd93d)";
+  if(timeLeft<=0){clearInterval(timer);reveal(-1);}},50);}
+function answer(btn,i){if(locked||state!=="quiz")return;clearInterval(timer);reveal(i,btn);}
+function reveal(i,btn){locked=true;const right=i===cur[2];
+ document.querySelectorAll(".ans").forEach(b=>{const bi=+b.dataset.i;if(bi===cur[2])b.classList.add("right");else if(b===btn)b.classList.add("wrong");else b.classList.add("dim");});
+ if(right){streak++;const pts=100+Math.round(timeLeft)*5+(streak>1?(streak-1)*20:0);score[turnP]+=pts;correct[turnP]++;beep(880,.12,"triangle",.14);setTimeout(()=>beep(1174,.14,"triangle",.12),90);buzz(30);
+  $("fact").innerHTML="✅ <b>+"+pts+" points!</b> "+cur[3];}
+ else{streak=0;beep(196,.25,"sawtooth",.12);buzz(140);$("fact").innerHTML=(i<0?"⏰ <b>Time up!</b> ":"❌ <b>Not quite.</b> ")+cur[3];}
+ hud();
+ setTimeout(()=>{qi++;if(mode===2)turnP=1-turnP;if(qi>=10)endRound();else nextQ();},2100);}
+function endRound(){state="end";clearInterval(timer);
+ if(mode===2){const w=score[0]===score[1]?0:(score[0]>score[1]?1:2);
+  $("endTitle").textContent=w===0?"🤝 It's a tie!":"🏆 Player "+w+" wins!";
+  $("endStars").textContent="";$("nextBtn").style.display="none";
+  $("endStats").innerHTML="Player 1: <b>"+score[0]+"</b> pts ("+correct[0]+" correct)<br>Player 2: <b>"+score[1]+"</b> pts ("+correct[1]+" correct)";
+  [523,659,784].forEach((f,i)=>setTimeout(()=>beep(f,.16,"triangle",.14),i*110));}
+ else{const c=correct[0];const stars=c>=9?3:c>=7?2:c>=5?1:0;
+  if(stars>0){save.stars[pack]=Math.max(save.stars[pack]||0,stars);save.unlocked=Math.max(save.unlocked,Math.min(PACKS.length,pack+2));}
+  save.best=Math.max(save.best,score[0]);persist();
+  $("endTitle").textContent=stars===3?"🌟 Quiz master!":stars>0?"Round complete!":"Good try!";
+  $("endStars").textContent="★".repeat(stars)+"☆".repeat(3-stars);
+  $("endStats").innerHTML="Score <b>"+score[0]+"</b> · "+c+"/10 correct<br>"+(stars===0?"Get 5 correct to earn a star and unlock the next pack.":"Best score "+save.best+" · Total ⭐ "+totalStars());
+  $("nextBtn").style.display=(stars>0&&pack<PACKS.length-1)?"":"none";
+  if(stars>0)[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.16,"triangle",.14),i*110));}
+ show("endScr");}
+$("fiftyBtn").onclick=()=>{if(fiftyUsed||locked||state!=="quiz")return;fiftyUsed=true;$("fiftyBtn").classList.add("used");
+ const wrong=[...document.querySelectorAll(".ans")].filter(b=>+b.dataset.i!==cur[2]);shuffle(wrong).slice(0,2).forEach(b=>{b.classList.add("dim");b.disabled=true;});beep(660,.1,"triangle",.1);};
+$("timeBtn").onclick=()=>{if(timeUsed||locked||state!=="quiz")return;timeUsed=true;$("timeBtn").classList.add("used");timeLeft+=10;beep(990,.1,"triangle",.1);};
+$("playBtn").onclick=()=>{mode=1;state="packs";buildPacks();show("packs");};
+$("duoBtn").onclick=()=>{mode=2;state="packs";buildPacks();show("packs");};
+$("howBtn").onclick=()=>{state="how";show("how");};
+document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>{state="menu";refreshMenu();show("menu");});
+$("pauseBtn").onclick=()=>{if(state==="quiz"){state="pause";show("pauseScr");}};
+$("resumeBtn").onclick=()=>{state="quiz";show("quiz");};
+$("restartBtn").onclick=()=>startRound(pack);
+$("quitBtn").onclick=()=>{clearInterval(timer);state="menu";refreshMenu();show("menu");};
+$("nextBtn").onclick=()=>startRound(Math.min(PACKS.length-1,pack+1));
+$("retryBtn").onclick=()=>startRound(pack);
+$("endMenuBtn").onclick=()=>{state="menu";refreshMenu();show("menu");};
+$("muteBtn").onclick=()=>{save.muted=!save.muted;persist();refreshMenu();if(!save.muted)beep(880,.08);};
+refreshMenu();show("menu");hud();
+</script></body></html>
